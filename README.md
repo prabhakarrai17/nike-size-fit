@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pegasus 43 phone shoe page
 
-## Getting Started
+A practice product page for a running shoe, built for phones first. The goal is to get a shopper to the right size without zooming or pinching. Stride Running is a made-up store, and this is not a real Nike page.
 
-First, run the development server:
+## What the page does
+
+- Shows a photo gallery in a fixed 4:3 box, so nothing below it moves while the image loads.
+- Lists all 26 sizes from `data/pegasus-43-stock.json` in a four-column grid. Every button is at least 44 px tall and shows the men's and women's US size.
+- Marks sold-out sizes with a grey fill and a line through the label. They stay focusable, and tapping one says the size is sold out.
+- Puts a small orange dot on low-stock sizes and says how many are left.
+- Keeps an Add to bag button fixed at the bottom of the screen. If no size is picked, it scrolls to the grid and asks for one.
+- Opens a bag sheet with quantities, a subtotal and a Remove button. It won't let you add more pairs than are in stock.
+
+The tech details and reviews are sample text written for this page, and the page labels them that way.
+
+## Targets
+
+- Layout shift of 0 on load
+- Body text at 16 px, nothing under 14 px
+- Tap targets at least 44 by 44 px
+- Lighthouse mobile scores of 90 or more for performance and 100 for accessibility
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000 at a phone width, such as 375 px.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To build and run the Lighthouse checks:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lhci
+```
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
+Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. The design tokens are in `src/app/globals.css`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Docs
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `docs/phone-page-plan.md` is the plan for the first screen and the size grid.
+- `docs/build-prompt.md` is the prompt used to build this page with Claude Code.

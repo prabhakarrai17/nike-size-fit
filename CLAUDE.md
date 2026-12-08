@@ -2,7 +2,7 @@
 
 Practice brief from Zero University: get phone shoppers to the right running shoe size without pinching. Late-loading photos push the size buttons down, so shoppers tap the wrong size, give up or return shoes. The page has to read without zooming, keep its size grid still, and fit every button to a thumb.
 
-This project has nothing to do with GitLab. Keep it in this folder and commit after every stage. An earlier scenario (Airbnb guest) was lost when the Zero desktop app updated, so the work must never live only inside that app.
+This project has nothing to do with GitLab. Keep it in this folder. Do not commit or push until a stage asks for the GitHub repo or the deploy. Deliverables are uploaded to the Zero app by the user.
 
 ## Stack
 
