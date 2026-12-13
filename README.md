@@ -20,6 +20,19 @@ The tech details and reviews are sample text written for this page, and the page
 - Tap targets at least 44 by 44 px
 - Lighthouse mobile scores of 90 or more for performance and 100 for accessibility
 
+## Speed budget
+
+`speed-budget.json` holds the three values the launch check reads: a performance score of at least 90, 0 px of size grid movement, and size buttons at least 44 px on their shorter side. The check settings are in `docs/slow-4g-mobile-check-profile.yaml`: a 375 x 812 phone at 3x, Slow 4G and a 4x CPU slowdown. `lighthouserc.json` uses the same settings.
+
+To trace the size grid on that slow phone:
+
+```bash
+npm run build && npm run start
+npm run trace
+```
+
+Add `-- --late-photo` to hold every photo back 4 seconds and confirm the grid still doesn't move.
+
 ## Run it
 
 ```bash

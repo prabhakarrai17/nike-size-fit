@@ -81,7 +81,7 @@ export default function Home() {
       <div className="h-product overflow-hidden px-gutter pt-3">
         <h1 className="truncate text-title font-medium">Pegasus 43</h1>
         <p className="truncate text-body text-muted">{product.colorway}</p>
-        <p className="truncate text-title font-medium">{price}</p>
+        <p data-testid="price" className="truncate text-title font-medium">{price}</p>
       </div>
 
       <main>

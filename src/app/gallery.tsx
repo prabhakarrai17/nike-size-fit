@@ -63,6 +63,7 @@ export function Gallery({ photos }: { photos: Photo[] }) {
               alt={photo.alt}
               width={800}
               height={600}
+              data-testid={i === 0 ? "main-photo" : undefined}
               preload={i === 0}
               fetchPriority={i === 0 ? "high" : undefined}
               sizes="(min-width: 448px) 448px, 100vw"

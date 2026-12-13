@@ -93,6 +93,7 @@ export function SizePicker({ sizes }: { sizes: Size[] }) {
         <div
           role="radiogroup"
           aria-label="Select size"
+          data-testid="size-grid"
           className="grid grid-cols-4 gap-gap px-gutter pt-0"
         >
           {sizes.map((s, i) => {
@@ -111,6 +112,7 @@ export function SizePicker({ sizes }: { sizes: Size[] }) {
                 }}
                 type="button"
                 role="radio"
+                data-testid={soldOut ? "size-button-sold-out" : "size-button"}
                 aria-checked={isSelected}
                 aria-disabled={soldOut || undefined}
                 aria-label={accessibleName(s)}
