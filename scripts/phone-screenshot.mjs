@@ -10,11 +10,23 @@ import puppeteer from "puppeteer-core";
 const [url = "https://nike-size-fit.vercel.app/", size = "M 9.5", output = "docs/phone-size-tapped.png"] =
   process.argv.slice(2);
 const chromePath =
-  process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  process.env.CHROME_PATH ??
+  (process.platform === "darwin"
+    ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    : "/usr/bin/google-chrome");
+// Lets the script open Vercel previews that sit behind Vercel login.
+const bypassHeaders = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
+  ? { "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET }
+  : {};
 
-const browser = await puppeteer.launch({ executablePath: chromePath, headless: true });
+const browser = await puppeteer.launch({
+  executablePath: chromePath,
+  headless: true,
+  args: process.env.CI ? ["--no-sandbox"] : [],
+});
 try {
   const page = await browser.newPage();
+  await page.setExtraHTTPHeaders(bypassHeaders);
   await page.setViewport({ width: 375, height: 812, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await page.goto(url, { waitUntil: "networkidle0" });
 

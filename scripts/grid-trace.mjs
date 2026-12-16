@@ -17,7 +17,14 @@ const url = args.find((a) => !a.startsWith("--")) ?? "http://localhost:3000/";
 const budget = JSON.parse(fs.readFileSync(new URL("../speed-budget.json", import.meta.url)));
 
 const chromePath =
-  process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  process.env.CHROME_PATH ??
+  (process.platform === "darwin"
+    ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    : "/usr/bin/google-chrome");
+// Lets the script open Vercel previews that sit behind Vercel login.
+const bypassHeaders = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
+  ? { "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET }
+  : {};
 
 // Same values as lighthouse_settings in the profile, in DevTools units.
 const kbps = (n) => (n * 1024) / 8; // kilobits per second to bytes per second
@@ -80,10 +87,15 @@ function recorder() {
   requestAnimationFrame(tick);
 }
 
-const browser = await puppeteer.launch({ executablePath: chromePath, headless: true });
+const browser = await puppeteer.launch({
+  executablePath: chromePath,
+  headless: true,
+  args: process.env.CI ? ["--no-sandbox"] : [],
+});
 try {
   const page = await browser.newPage();
   const cdp = await page.createCDPSession();
+  await page.setExtraHTTPHeaders(bypassHeaders);
   await page.setViewport({ width: 375, height: 812, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });

@@ -1,0 +1,86 @@
+# Runs the phone checks on every push, against the Vercel deployment that push
+# created: a preview URL for a branch, or the production build for main.
+# A red check means the change breaks speed-budget.json, so it should not be
+# merged into main (and so never reaches the live page).
+
+name: Phone checks
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: phone-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  slow-4g-phone:
+    name: Slow 4G phone checks on the Vercel deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: true
+      CHROME_PATH: /usr/bin/google-chrome
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Wait for the Vercel deployment of this commit
+        id: vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_SCOPE: prabhakar15
+        run: node scripts/find-vercel-deployment.mjs "$GITHUB_SHA"
+
+      - name: Size grid trace (Slow 4G, 4x CPU, 375 x 812 at 3x)
+        run: node scripts/grid-trace.mjs "${{ steps.vercel.outputs.url }}"
+
+      - name: Size grid trace with the photo held back 4 seconds
+        run: node scripts/grid-trace.mjs "${{ steps.vercel.outputs.url }}" --late-photo
+
+      - name: Mobile Lighthouse, 3 runs against speed-budget.json
+        env:
+          LHCI_URL: ${{ steps.vercel.outputs.url }}
+        run: npx lhci autorun
+
+      - name: Save the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-${{ github.sha }}
+          path: .lighthouseci/reports
+          if-no-files-found: ignore
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Phone checks"
+            echo ""
+            echo "Tested: ${{ steps.vercel.outputs.url || 'no deployment found' }}"
+            echo ""
+            if ls .lighthouseci/reports/*.json >/dev/null 2>&1; then
+              echo "| Run | Performance | Accessibility | Layout shift |"
+              echo "|---|---|---|---|"
+              node -e '
+                const fs = require("fs"), dir = ".lighthouseci/reports/";
+                const files = fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "manifest.json").sort();
+                files.forEach((f, i) => {
+                  const r = JSON.parse(fs.readFileSync(dir + f));
+                  const pct = (c) => Math.round(r.categories[c].score * 100);
+                  console.log(`| ${i + 1} | ${pct("performance")} | ${pct("accessibility")} | ${r.audits["cumulative-layout-shift"].numericValue} |`);
+                });'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

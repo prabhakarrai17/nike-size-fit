@@ -35,6 +35,21 @@ npm run trace
 
 Add `-- --late-photo` to hold every photo back 4 seconds and confirm the grid still doesn't move.
 
+## Automatic phone checks on every push
+
+[`.github/workflows/phone-checks.yml`](.github/workflows/phone-checks.yml) runs on every push. It waits for the Vercel deployment that the push created: a preview URL for a branch, or the production build for `main`. Then it checks that deployment on the Slow 4G phone from the check profile:
+
+- the size grid trace, which must show 0 px of movement
+- the same trace with the photo held back 4 seconds
+- mobile Lighthouse 3 times, where the median run must meet `speed-budget.json` and score 100 for accessibility
+
+A red check on a branch means the change would break the budget, so it shouldn't be merged into `main`. The Lighthouse reports are saved with each run.
+
+The workflow needs two repository secrets:
+
+- `VERCEL_TOKEN`: a Vercel access token, so it can find the deployment for each commit
+- `VERCEL_AUTOMATION_BYPASS_SECRET`: from Vercel's Deployment Protection settings, so it can open previews that sit behind Vercel login
+
 ## Run it
 
 ```bash
