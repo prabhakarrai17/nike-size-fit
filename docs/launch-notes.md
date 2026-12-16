@@ -42,6 +42,17 @@ The grid result comes from `npm run trace` against the live URL with the same ph
 
 [phone-size-tapped.png](phone-size-tapped.png) shows the live page on a 375 x 812 phone at 3x after tapping M 9.5. The button is selected, the message line says "M 9.5 / W 11 selected." and the bottom button reads "Add to bag: M 9.5 / W 11". `node scripts/phone-screenshot.mjs` makes it again.
 
+## Automatic checks on every push
+
+[`.github/workflows/phone-checks.yml`](../.github/workflows/phone-checks.yml) runs on every push. It finds the Vercel deployment for that commit, then runs the size grid trace (once normally and once with the photo held back 4 seconds) and mobile Lighthouse 3 times on the check profile's Slow 4G phone. The median Lighthouse run has to meet `speed-budget.json`.
+
+| Run | Branch | Deployment | Result |
+|---|---|---|---|
+| [49706033977](https://github.com/prabhakarrai17/nike-size-fit/actions/runs/49706033977) | `main` | production | Passed. Grid moved 0 px, also with the photo late. Lighthouse 99, 100 and 99, accessibility 100, no layout shift. |
+| [49706088139](https://github.com/prabhakarrai17/nike-size-fit/actions/runs/49706088139) | `test/late-price-shift` | preview | Failed, as intended. The price shows up 1 second after load with no space saved, so the grid moved from 449 px to 477 px: 28 px against a budget of 0. |
+
+The test branch is a deliberate break to prove the check catches a late element before it reaches the live page. It is not merged, and the live page never changed.
+
 ## Notes
 
 - The first Vercel deploy missed the 8 December stock commit because the push landed while the project was being imported. The next push to `main` redeployed it with the new stock.
