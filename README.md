@@ -1,3 +1,5 @@
+Live page: https://nike-size-fit.vercel.app/
+
 # Pegasus 43 phone shoe page
 
 A practice product page for a running shoe, built for phones first. The goal is to get a shopper to the right size without zooming or pinching. Stride Running is a made-up store, and this is not a real Nike page.
