@@ -1,5 +1,6 @@
 import stock from "../../data/pegasus-43-stock.json";
 import { Gallery, type Photo } from "./gallery";
+import { LatePrice } from "./late-price";
 import { BagButton, BagProvider } from "./bag";
 import { BackButton } from "./header-buttons";
 import { Reviews, reviewCount, TechDetails } from "./sample-content";
@@ -78,10 +79,10 @@ export default function Home() {
 
       <Gallery photos={photos} />
 
-      <div className="h-product overflow-hidden px-gutter pt-3">
+      <div className="overflow-hidden px-gutter pt-3 pb-gutter">
         <h1 className="truncate text-title font-medium">Pegasus 43</h1>
         <p className="truncate text-body text-muted">{product.colorway}</p>
-        <p data-testid="price" className="truncate text-title font-medium">{price}</p>
+        <LatePrice price={price} />
       </div>
 
       <main>
